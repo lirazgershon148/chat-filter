@@ -1,4 +1,4 @@
-// ChatGPT Filter v5.2 - Security Hardened
+// Chat Filter v5.2 - Security Hardened
 (function() {
   'use strict';
 
