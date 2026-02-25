@@ -1,8 +1,10 @@
 # Chat Filter - Chrome Extension
 
+**GitHub:** https://github.com/lirazgershon148/chat-filter
+
 ## What This Project Does
 
-A Chrome extension (Manifest V3) that adds filtering and message management to the ChatGPT web interface (`chatgpt.com` / `chat.openai.com`). It injects a floating filter button into the ChatGPT page that lets users:
+Chat Filter is a Chrome extension (Manifest V3) that adds filtering and message management to AI chat interfaces. Currently it works on ChatGPT (`chatgpt.com` / `chat.openai.com`). It injects a floating filter button into the page that lets users:
 
 - **Filter messages by role** — show all messages, only user messages, or only AI responses
 - **Selectively hide messages** — enter selection mode, checkbox individual messages, and hide them
@@ -10,6 +12,10 @@ A Chrome extension (Manifest V3) that adds filtering and message management to t
 - **Persist hidden state** — hidden message IDs are saved to `localStorage` and survive page reloads
 
 The UI is in Hebrew (RTL layout).
+
+## Long-Term Vision
+
+The project is called "Chat Filter" (not "ChatGPT Filter") because the goal is to support **multiple AI chat platforms** — ChatGPT, Claude, and others. The current implementation targets ChatGPT only, but the architecture should evolve to be platform-agnostic.
 
 ## File Structure
 
@@ -32,8 +38,6 @@ chatgpt-filter-v5.2-secure/
 ├── icon48.png      — Extension icon (48x48)
 └── icon128.png     — Extension icon (128x128)
 ```
-
-Top-level also contains `chatgpt-filter-v5.2-secure.zip` — a packaged build of the extension folder.
 
 ## Rules and Conventions
 
@@ -72,6 +76,14 @@ Top-level also contains `chatgpt-filter-v5.2-secure.zip` — a packaged build of
 - JS functions: camelCase (e.g., `applyFilter`, `enterSelection`, `buildDropdownContent`)
 - Constants: UPPER_SNAKE_CASE (e.g., `DEBOUNCE_DELAY`, `STORAGE_KEY`)
 
+## Development Workflow
+
+- **Use branches** for new features and fixes — don't commit directly to `main`
+- **Commit often** with clear, descriptive messages
+- **Use plan mode** (`Shift+Tab` twice) before starting new features — plan first, then implement
+- **Test in Chrome** after every change — load the unpacked extension and verify behavior
+- **Update this file** when adding new conventions, files, or architectural decisions
+
 ## Technologies Used
 
 - **Chrome Extensions Manifest V3** — extension platform
@@ -80,3 +92,11 @@ Top-level also contains `chatgpt-filter-v5.2-secure.zip` — a packaged build of
 - **Web Crypto API** — `crypto.randomUUID()` / `crypto.getRandomValues()` for secure ID generation
 - **MutationObserver API** — watching ChatGPT's dynamic DOM for changes
 - **localStorage** — client-side persistence of hidden message state
+
+## Next Steps
+
+_Planned improvements (not yet started):_
+
+- Multi-platform support (Claude, other AI chats)
+- Chrome Web Store publication
+- Additional filter modes and UI improvements
