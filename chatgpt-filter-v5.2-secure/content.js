@@ -4,12 +4,41 @@
 
   const DEBOUNCE_DELAY = 150;
   const STORAGE_KEY = 'filter-v5-hidden';
+  const LANG_KEY = 'filter-v5-lang';
+
+  const translations = {
+    he: {
+      showAll: '\u05D4\u05E6\u05D2 \u05D4\u05DB\u05DC',
+      myMessages: '\u05D4\u05D4\u05D5\u05D3\u05E2\u05D5\u05EA \u05E9\u05DC\u05D9',
+      aiResponses: '\u05EA\u05E9\u05D5\u05D1\u05D5\u05EA AI',
+      selectToHide: '\u05D1\u05D7\u05E8 \u05DC\u05D4\u05E1\u05EA\u05E8\u05D4',
+      restoreAll: '\u05E9\u05D7\u05D6\u05E8 \u05D4\u05DB\u05DC',
+      selectMessages: '\u05D1\u05D7\u05E8 \u05D4\u05D5\u05D3\u05E2\u05D5\u05EA',
+      selected: '\u05E0\u05D1\u05D7\u05E8\u05D5',
+      hide: '\u05D4\u05E1\u05EA\u05E8',
+      cancel: '\u05D1\u05D9\u05D8\u05D5\u05DC',
+      langToggle: 'English'
+    },
+    en: {
+      showAll: 'Show All',
+      myMessages: 'My Messages',
+      aiResponses: 'AI Responses',
+      selectToHide: 'Select to Hide',
+      restoreAll: 'Restore All',
+      selectMessages: 'Select messages',
+      selected: 'selected',
+      hide: 'Hide',
+      cancel: 'Cancel',
+      langToggle: '\u05E2\u05D1\u05E8\u05D9\u05EA'
+    }
+  };
 
   let state = {
     filterMode: 'all',
     selectionMode: false,
     hiddenMessageIds: new Set(),
-    selectedMessages: new Set()
+    selectedMessages: new Set(),
+    currentLang: 'he'
   };
 
   let debounceTimer = null;
@@ -31,14 +60,72 @@
     return 'msg_' + Array.from(array, b => b.toString(16).padStart(2, '0')).join('');
   }
 
+  // --- Language Helpers ---
+
+  function t(key) {
+    return translations[state.currentLang][key] || key;
+  }
+
+  function setPosition(lang) {
+    const container = document.getElementById('filter-v5');
+    if (!container) return;
+    if (lang === 'en') {
+      container.classList.add('lang-en');
+    } else {
+      container.classList.remove('lang-en');
+    }
+  }
+
+  function saveLang() {
+    try {
+      localStorage.setItem(LANG_KEY, state.currentLang);
+    } catch(e) {
+      console.warn('Filter v5.2: Failed to save lang', e);
+    }
+  }
+
+  function loadLang() {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved === 'en' || saved === 'he') {
+        state.currentLang = saved;
+      }
+    } catch(e) {
+      console.warn('Filter v5.2: Failed to load lang', e);
+    }
+  }
+
+  function toggleLang() {
+    state.currentLang = state.currentLang === 'he' ? 'en' : 'he';
+    saveLang();
+    setPosition(state.currentLang);
+    reRenderLabels();
+  }
+
+  function reRenderLabels() {
+    // Update dropdown content
+    updateDropdown();
+
+    // Update side panel labels
+    updateCount();
+
+    const hideBtn = document.getElementById('hide-btn');
+    if (hideBtn) hideBtn.textContent = t('hide');
+
+    const cancelBtn = document.getElementById('cancel-btn');
+    if (cancelBtn) cancelBtn.textContent = t('cancel');
+  }
+
   // --- Init ---
 
   function init() {
     console.log('Filter v5.2: Starting...');
-    
+
     setTimeout(() => {
+      loadLang();
       injectUI();
       loadHidden();
+      setPosition(state.currentLang);
       observeChanges();
     }, 1000);
   }
@@ -87,9 +174,9 @@
     dropdown.textContent = '';
 
     const items = [
-      { text: '\u05D4\u05E6\u05D2 \u05D4\u05DB\u05DC', action: 'all' },
-      { text: '\u05D4\u05D4\u05D5\u05D3\u05E2\u05D5\u05EA \u05E9\u05DC\u05D9', action: 'user' },
-      { text: '\u05EA\u05E9\u05D5\u05D1\u05D5\u05EA AI', action: 'ai' }
+      { text: t('showAll'), action: 'all' },
+      { text: t('myMessages'), action: 'user' },
+      { text: t('aiResponses'), action: 'ai' }
     ];
 
     items.forEach(({ text, action }) => {
@@ -97,11 +184,14 @@
     });
 
     dropdown.appendChild(createDivider());
-    dropdown.appendChild(createDropdownItem('\u05D1\u05D7\u05E8 \u05DC\u05D4\u05E1\u05EA\u05E8\u05D4', 'select', false));
+    dropdown.appendChild(createDropdownItem(t('selectToHide'), 'select', false));
 
     if (state.hiddenMessageIds.size > 0) {
-      dropdown.appendChild(createDropdownItem('\u05E9\u05D7\u05D6\u05E8 \u05D4\u05DB\u05DC', 'restore', false));
+      dropdown.appendChild(createDropdownItem(t('restoreAll'), 'restore', false));
     }
+
+    dropdown.appendChild(createDivider());
+    dropdown.appendChild(createDropdownItem(t('langToggle'), 'lang', false));
   }
 
   // --- UI Injection (Safe DOM) ---
@@ -136,18 +226,18 @@
     const panelCount = document.createElement('div');
     panelCount.className = 'panel-count';
     panelCount.id = 'panel-count';
-    panelCount.textContent = '\u05D1\u05D7\u05E8 \u05D4\u05D5\u05D3\u05E2\u05D5\u05EA';
+    panelCount.textContent = t('selectMessages');
 
     const hideBtn = document.createElement('button');
     hideBtn.className = 'panel-btn hide-btn';
     hideBtn.id = 'hide-btn';
     hideBtn.disabled = true;
-    hideBtn.textContent = '\u05D4\u05E1\u05EA\u05E8';
+    hideBtn.textContent = t('hide');
 
     const cancelBtn = document.createElement('button');
     cancelBtn.className = 'panel-btn cancel-btn';
     cancelBtn.id = 'cancel-btn';
-    cancelBtn.textContent = '\u05D1\u05D9\u05D8\u05D5\u05DC';
+    cancelBtn.textContent = t('cancel');
 
     sidePanel.appendChild(panelCount);
     sidePanel.appendChild(hideBtn);
@@ -194,7 +284,7 @@
   }
 
   function handleAction(action) {
-    const validActions = ['all', 'user', 'ai', 'select', 'restore'];
+    const validActions = ['all', 'user', 'ai', 'select', 'restore', 'lang'];
     if (!validActions.includes(action)) return;
 
     switch(action) {
@@ -210,6 +300,9 @@
         break;
       case 'restore':
         restoreAll();
+        break;
+      case 'lang':
+        toggleLang();
         break;
     }
   }
@@ -282,7 +375,7 @@
     const countEl = document.getElementById('panel-count');
     const hideBtn = document.getElementById('hide-btn');
     
-    countEl.textContent = count === 0 ? '\u05D1\u05D7\u05E8 \u05D4\u05D5\u05D3\u05E2\u05D5\u05EA' : count + ' \u05E0\u05D1\u05D7\u05E8\u05D5';
+    countEl.textContent = count === 0 ? t('selectMessages') : count + ' ' + t('selected');
     hideBtn.disabled = count === 0;
   }
 
