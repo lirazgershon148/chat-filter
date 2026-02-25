@@ -2,11 +2,17 @@
 
 #filter-v5 {
   position: fixed;
-  top: 16px;
+  bottom: 80px;
   right: 16px;
   z-index: 999999;
   font-family: -apple-system, sans-serif;
   direction: rtl;
+}
+
+#filter-v5.lang-en {
+  direction: ltr;
+  right: auto;
+  left: 16px;
 }
 
 /* ×›×¤×ª×•×¨ ×ž×©×¤×š */
@@ -55,7 +61,7 @@
 /* Dropdown */
 .dropdown {
   position: absolute;
-  top: 44px;
+  bottom: 44px;
   right: 0;
   width: 180px;
   background: white;
@@ -64,8 +70,13 @@
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   padding: 4px;
   opacity: 0;
-  transform: translateY(-10px);
+  transform: translateY(10px);
   transition: all 0.2s;
+}
+
+.lang-en .dropdown {
+  right: auto;
+  left: 0;
 }
 
 .dropdown.show {
@@ -105,7 +116,7 @@
 .side-panel {
   position: fixed;
   right: 16px;
-  top: 64px;
+  bottom: 128px;
   width: 140px;
   background: white;
   border: 1px solid #ddd;
@@ -115,6 +126,11 @@
   flex-direction: column;
   gap: 10px;
   animation: slideIn 0.3s;
+}
+
+.lang-en .side-panel {
+  right: auto;
+  left: 16px;
 }
 
 @keyframes slideIn {
