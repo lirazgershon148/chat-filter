@@ -1,0 +1,11 @@
+# Packaged builds
+*.zip
+
+# Tutorial/reference files
+totorails/
+
+# Claude Code local data
+.claude/
+
+# macOS
+.DS_Store
