@@ -80,7 +80,6 @@ chatgpt-filter-v5.2-secure/
 
 - **Use branches** for new features and fixes — don't commit directly to `main`
 - **Commit often** with clear, descriptive messages
-- **Use plan mode** (`Shift+Tab` twice) before starting new features — plan first, then implement
 - **Test in Chrome** after every change — load the unpacked extension and verify behavior
 - **Update this file** when adding new conventions, files, or architectural decisions
 
